@@ -3,6 +3,6 @@
 namespace Tide;
 internal static class FirstAssetSource {
     internal static FirstAssets.Source Current() => new FirstAssets.Source(
-        "3b12da7b1c4fdc93e60ccb33479898e16c8318abfb84159fa338b08686bbcd50",
+        "72ac56dff1211e3c1a8e721fbb3dae2009ad13b3e389541dca1f3d80ad737728",
         "", "", 0L);
 }
