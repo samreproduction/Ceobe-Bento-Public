@@ -31,6 +31,7 @@ public sealed partial class Shell:Window
         storyLearn=Catalog.Sarkaz&&db.Setting("sarkaz-memory","1")=="1";
         learnMaps=Catalog.Sami&&db.Setting("sami-memory","1")=="1";
         InitFood();
+        InitNextStep();
         selectedStage=run.Stage??Catalog.Stages[0];
         Title=AppName+(example?"  ·  独立演示":"  ·  集成战略助手"); Background=C(Bg);Foreground=C(Ink);FontFamily=new FontFamily("Microsoft YaHei UI, Microsoft YaHei");FontSize=14;
         UseLayoutRounding=true;SnapsToDevicePixels=true;TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
@@ -69,7 +70,12 @@ public sealed partial class Shell:Window
         top.Background=ExpeditionSkin.Gradient(Skin.Deep,Skin.Canvas,7);top.Padding=M(12,4,8,4);top.BorderThickness=M(0,0,0,1);top.BorderBrush=C(ExpeditionSkin.Alpha(Alloy,"7A"));
         var bottom=Boxed(Pair(status,statusHolder),Skin.Surface,0);bottom.Padding=M(14,5,14,5);
         page.Margin=M(12,9,12,8);
-        var body=Area(V(top,tabBanner),page,V(bottom,rail));
+        var contentGrid=new Grid();
+        contentGrid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+        contentGrid.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+        Grid.SetColumn(page,0);Grid.SetColumn(nextStepHost,1);
+        contentGrid.Children.Add(page);contentGrid.Children.Add(nextStepHost);
+        var body=Area(V(top,tabBanner),contentGrid,V(bottom,rail));
         backdrop=body;
         body.Background=FieldBackground();
         trace=new TraceLight(Skin);
@@ -114,7 +120,7 @@ public sealed partial class Shell:Window
         if(!floating)hudRecall=null;
         int previous=currentPage;
         if(i==BentoIndex||previous==BentoIndex)InterruptSettlement();
-        currentPage=i;Bar();DrawRail();
+        currentPage=i;Bar();DrawRail();RefreshNextStep();
         bool home=i==HomeIndex;
         bool settling=i==BentoIndex;
         backdrop.Background=home||settling?Skin.Art(Catalog.Sami&&night?"-night":""):FieldBackground();

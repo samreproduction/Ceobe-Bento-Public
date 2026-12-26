@@ -210,6 +210,7 @@ public sealed partial class Shell
             ObserveLunch(read);
             ObserveEnding(read,fromFile);
         }
+        RefreshNextStep(read);
     }
     void ApplyBoard(Reading read,bool manual,bool fromFile){
         // A late capture from the next expedition must not enter a confirmed result.
