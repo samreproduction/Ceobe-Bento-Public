@@ -52,6 +52,22 @@ public static partial class Entry {
         File.WriteAllText(args[2],JsonSerializer.Serialize(boxes));return 0;}
         catch(Exception e){File.WriteAllText(args[2],e.ToString());return 1;}
     }
+    if(args.Length==3 && args[0]=="--ocr-dir"){
+        try {
+            var dir=args[1]; var outPath=args[2];
+            var files=Directory.GetFiles(dir,"*.jpg").Concat(Directory.GetFiles(dir,"*.png")).OrderBy(f=>f,StringComparer.Ordinal).ToArray();
+            using var sw=new StreamWriter(outPath,false,new System.Text.UTF8Encoding(false));
+            for(int i=0;i<files.Length;i++){
+                var f=files[i];
+                var pic=LocalVision.Load(f);
+                var boxes=Task.Run(()=>LocalVision.Read(pic)).GetAwaiter().GetResult();
+                var texts=boxes.Select(b=>b.text).Where(t=>!string.IsNullOrWhiteSpace(t)).ToArray();
+                sw.WriteLine(JsonSerializer.Serialize(new { file=Path.GetFileName(f), texts }));
+                if((i+1)%50==0||i==files.Length-1){sw.Flush();Console.Error.WriteLine($"ocr-dir {i+1}/{files.Length}");}
+            }
+            return 0;
+        } catch(Exception e){File.WriteAllText(args[2],e.ToString());return 1;}
+    }
     if(args.Length==2&&args[0]=="--probe-game"){
         if(!UseStatement.Accepted(UpdateSlots.Home))return 25;
         string summary;int result=0;
