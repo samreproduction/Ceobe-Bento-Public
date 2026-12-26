@@ -385,6 +385,7 @@
 !/app/Desktop/OpeningChecks.cs
 !/app/Desktop/OpeningLine.cs
 !/app/Desktop/Overlay.cs
+!/app/Desktop/PaddleOcr.cs
 !/app/Desktop/Pages.cs
 !/app/Desktop/PanoramaChecks.cs
 !/app/Desktop/Pantry.cs

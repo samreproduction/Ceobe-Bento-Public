@@ -178,6 +178,17 @@ public static class LocalVision
     }
     public static async Task<Box[]> Read(BitmapSource image)
     {
+        var engineMode = (Environment.GetEnvironmentVariable("CEOBE_OCR_ENGINE") ?? "auto").Trim().ToLowerInvariant();
+        if (engineMode != "windows" && PaddleOcr.Available)
+        {
+            try
+            {
+                var paddleBoxes = PaddleOcr.Read(image);
+                if (paddleBoxes != null && (paddleBoxes.Length > 0 || engineMode == "paddle"))
+                    return paddleBoxes;
+            }
+            catch { }
+        }
         var pref = (Environment.GetEnvironmentVariable("CEOBE_OCR_LANG") ?? "auto").Trim().ToLowerInvariant();
         OcrEngine? ocrCn = TryCreate("zh-CN", "zh-Hans-CN", "zh-Hans");
         OcrEngine? ocrTw = TryCreate("zh-Hant-TW", "zh-TW", "zh-Hant", "zh-Hant-HK");
