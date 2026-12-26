@@ -42,12 +42,31 @@ public sealed partial class Shell
         ("古米","重装","低希望奶盾過渡"),
     };
     static readonly (string Bv,string Label)[] MimicReplays={
-        ("BV1kYBxBgEzV","貓火杯 · 擬態無相遇（4 段完整抓位）"),
-        ("BV1jpgmzuEP8","仙術杯#7 決賽 · 擬態學者（酒神／空弦／銀灰）"),
-        ("BV1iFmLBsEqR","N18 擬態學者 · 維什戴爾開局 245 連打"),
-        ("BV1m45E6qEiM","N18 擬態學者 · 凱爾希開局 245 連打"),
-        ("BV1CrRdBPEwZ","N18 擬態學者 · 可露希爾開局 245 連打"),
-        ("BV1EUKNz2EUb","仙術杯#7 初賽 · 酒神＋新約能天使"),
+        // 擬態學者分隊（12 部）
+        ("BV1kYBxBgEzV","擬態無相遇 · 貓火杯（4 段抓位）"),
+        ("BV1jpgmzuEP8","擬態 · 仙術杯#7 決賽（酒神/空弦）"),
+        ("BV1EUKNz2EUb","擬態 · 仙術杯#7 day7（酒神/新約）"),
+        ("BV1fpN8z2Eym","擬態 · 仙術杯#7 day3（酒神/水月）"),
+        ("BV1o1MszTExo","擬態 · 仙術杯#7 day1（新約/Mon3tr）"),
+        ("BV1iFmLBsEqR","擬態 · 維什戴爾 245 死仇"),
+        ("BV1m45E6qEiM","擬態 · 凱爾希 245 連打"),
+        ("BV1CrRdBPEwZ","擬態 · 可露希爾 245 死仇"),
+        ("BV16k5E64EKm","擬態 · 可露希爾 245 第二局"),
+        ("BV16pLU61EwE","擬態 · 凱爾希 245 超大蛋"),
+        ("BV1XydMBSEMf","擬態 · 凱爾希 24 奇觀奎隆"),
+        ("BV1DSNWesETB","擬態 · 迷迭香 235 連打"),
+        // 無相遇（其他分隊 11 部）
+        ("BV11HNC61EP3","無相遇 · 點刺酒神 245"),
+        ("BV1uGRiBpEGG","無相遇 · 點刺可露希爾 245"),
+        ("BV12U9ZBVE6J","無相遇 · 點刺凱爾希 24"),
+        ("BV1J2RYBaEJf","無相遇 · 點刺凱爾希 24（四不期）"),
+        ("BV1MvMQ6SEJQ","無相遇 · 點刺安潔莉娜 無漏超大蛋"),
+        ("BV19dBDBhEdG","無相遇 · 點刺迷迭香 245"),
+        ("BV1ctVB61EP6","無相遇 · 點刺焰狐龍梓蘭 245"),
+        ("BV1dxr3BbEgM","無相遇 · 專業酒神 245"),
+        ("BV1HKGY6hEtH","無相遇 · 博聞凱爾希 245"),
+        ("BV1uEBABHEJm","無相遇 · 遠程維什戴爾 245"),
+        ("BV1hV5x68EV3","無相遇 · 突擊可露希爾 245"),
     };
 
     void InitNextStep()
