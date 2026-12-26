@@ -135,15 +135,15 @@ internal static class SettlementVision
             bool red=p.Topic=="sui"&&!p.Clear;
             var pixels=red?Channel(rgb,true):norm;
             var hit=Match(p,pixels,red?Reduce(pixels):grid);
-            if(hit==null)continue;
+            if(hit is not {} matched)continue;
             if(winner is {} prev){
-                if(prev.Topic==hit.Topic&&prev.Clear==hit.Clear){
-                    if(hit.Quality>prev.Quality)winner=hit;
+                if(prev.Topic==matched.Topic&&prev.Clear==matched.Clear){
+                    if(matched.Quality>prev.Quality)winner=matched;
                     continue;
                 }
                 return null;
             }
-            winner=hit;
+            winner=matched;
         }
         return winner is {Quality:>=.78}?winner:null;
     }
