@@ -35,7 +35,7 @@ public sealed partial class Shell {
         if(!example&&target is {} w&&WL.Alive(w)){
             input=emulator!=null?"模拟器":WL.Official(w)?"官服 PC":"手选窗口";
             if(WL.GetClientRect(w.Handle,out var r))input+=$"  {r.r} × {r.b}";
-            if(emulator is {} cut)input+=$"  顶部 {cut.Top}  右侧 {cut.Right}  居中 16:9 {(cut.Fit?"开":"关")}";
+            if(emulator is {} cut)input+=$"  顶部 {cut.Top}  右侧 {cut.Right}  比例 {cut.RatioLabel}";
         }
         string steps=SupportReport.Clean(issueSteps),title=SupportReport.Clean(issueTitle);
         string body=string.Join("\r\n",new[]{
