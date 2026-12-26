@@ -18,8 +18,26 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", "42000000")
 ROOT = Path(__file__).resolve().parent
 FLOORS = ("", "玻利瓦尔肤层", "甜美的伤口", "血色空脉", "受害者腐殖", "卡德霍之颅", "源流交汇处", "盲目者所见")
+TRAD_TO_SIMP = str.maketrans({
+    "爾": "尔", "膚": "肤", "層": "层", "傷": "伤", "脈": "脉", "顱": "颅",
+    "匯": "汇", "處": "处", "見": "见", "搖": "摇", "籃": "篮", "緊": "紧",
+    "戰": "战", "據": "据", "點": "点", "狹": "狭", "應": "应", "兇": "凶",
+    "詭": "诡", "誤": "误", "與": "与", "償": "偿", "願": "愿", "節": "节",
+    "當": "当", "標": "标", "記": "记", "險": "险", "徑": "径", "盡": "尽",
+    "頭": "头", "惡": "恶", "敵": "敌", "縮": "缩", "後": "后", "命": "命",
+    "運": "运", "間": "间", "預": "预", "裏": "里", "裡": "里",
+    "臺": "台", "編": "编", "隊": "队", "員": "员", "幹": "干", "鐵": "铁",
+    "鍛": "锻", "鑄": "铸", "須": "须", "無": "无", "終": "终", "斷": "断",
+    "靈": "灵", "謁": "谒", "偽": "伪", "興": "兴", "邊": "边", "輝": "辉",
+    "實": "实", "虛": "虚", "恆": "恒", "遠": "远", "構": "构", "塵": "尘",
+    "積": "积", "樓": "楼", "閣": "阁", "門": "门", "頂": "顶", "來": "来",
+})
 LABEL_OFFSET = 21.5
 NET_THRESHOLD = 2.2421875
+
+
+def to_simplified(text):
+    return str(text).translate(TRAD_TO_SIMP)
 
 
 def fail(message):
@@ -40,7 +58,7 @@ def read_words(path, width, height):
         for w in (data or [])[:1024]:
             if not isinstance(w, dict):
                 continue
-            text = "".join(re.findall(r"[\u3400-\u9fff]", str(w.get("text", ""))))
+            text = to_simplified("".join(re.findall(r"[\u3400-\u9fff]", str(w.get("text", "")))))
             if not text:
                 continue
             x = float(w["x"]) * 1280 / width
@@ -63,6 +81,7 @@ def read_words(path, width, height):
 
 def read_floor(words):
     for x, y, word in words:
+        word = to_simplified(word)
         if 400 < x < 900 and y < 64:
             if "未萌生的摇篮" in word:
                 return 7
@@ -75,6 +94,7 @@ def read_floor(words):
 
 
 def classify_word(word, legal):
+    word = to_simplified(word)
     for src, dst in (("耒知", "未知"), ("末知", "未知"), ("诡泌", "诡秘"), ("诡密", "诡秘"),
                      ("凶房", "凶戾"), ("秘必境", "秘境"), ("必境行商", "秘境行商")):
         word = word.replace(src, dst)

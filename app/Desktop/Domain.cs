@@ -200,7 +200,7 @@ public static class Catalog{
 
     }
     public static Stage? Match(Box[] boxes,out bool ambiguous){
-        string clean(string s)=>string.Concat(s.Where(c=>char.IsLetterOrDigit(c)||c=='·'));
+        string clean(string s)=>string.Concat(ChineseText.ToSimplified(s).Where(c=>char.IsLetterOrDigit(c)||c=='·'));
         var words=boxes.Select(k=>clean(k.text)).ToHashSet();
         var choices=Stages.Where(x=>words.Contains(clean(x.name))).ToArray();
         ambiguous=choices.Length>0;

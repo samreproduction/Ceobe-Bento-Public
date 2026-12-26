@@ -73,7 +73,7 @@ internal static class StoryVision
     }
 
     public static Stage? Resolve(Box[] words,string? caption,out bool ambiguous){
-        string clean(string s)=>string.Concat(s.Where(c=>char.IsLetterOrDigit(c)||c=='·'));
+        string clean(string s)=>string.Concat(ChineseText.ToSimplified(s).Where(c=>char.IsLetterOrDigit(c)||c=='·'));
         var all=words.Select(w=>clean(w.text)).Where(s=>s.Length>1).ToHashSet();
         if(caption is {Length:>0})all.Add(clean(caption));
         var choices=Catalog.Stages.Where(x=>all.Contains(clean(x.name))&&clean(x.name).Length>1).ToArray();
