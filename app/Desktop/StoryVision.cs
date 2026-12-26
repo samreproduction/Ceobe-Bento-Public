@@ -74,7 +74,8 @@ internal static class StoryVision
 
     public static Stage? Resolve(Box[] words,string? caption,out bool ambiguous){
         string clean(string s)=>string.Concat(ChineseText.ToSimplified(s).Where(c=>char.IsLetterOrDigit(c)||c=='·'));
-        var all=words.Select(w=>clean(w.text)).Where(s=>s.Length>1).ToHashSet();
+        var cleanedWords=words.Select(b=>(box:b,txt:clean(b.text))).Where(p=>p.txt.Length>1).ToArray();
+        var all=cleanedWords.Select(p=>p.txt).ToHashSet();
         if(caption is {Length:>0})all.Add(clean(caption));
         var choices=Catalog.Stages.Where(x=>all.Contains(clean(x.name))&&clean(x.name).Length>1).ToArray();
         if(choices.Length==0){
@@ -88,10 +89,32 @@ internal static class StoryVision
         // 朝谒 is also the suffix of 魂灵朝谒. Prefer a distinct complete OCR title.
         if(choices.Any(x=>x.name=="魂灵朝谒")&&caption=="朝谒")
             choices=choices.Where(x=>x.name!="朝谒").ToArray();
+        // When a map node is clicked, the right-side stage preview card ("出发前往" / "敌方情报" / "INFO")
+        // overlaps unselected map nodes on the left. Prefer the stage title in the right-side preview panel.
+        bool hasPreviewPanel=all.Any(s=>s.Contains("出发前往",StringComparison.Ordinal)||s.Contains("敌方情报",StringComparison.Ordinal)||s.Contains("READYTO",StringComparison.OrdinalIgnoreCase)||s=="INFO");
+        double estW=words.Length>0?Math.Max(1,words.Max(b=>b.x+b.w)):1;
+        double estH=words.Length>0?Math.Max(1,words.Max(b=>b.y+b.h)):1;
+        bool inRightPanel(Box b)=>b.x>=estW*0.55&&b.y<=estH*0.50;
+        if(choices.Select(x=>x.name).Distinct().Count()>1 && hasPreviewPanel){
+            var rightMatches=choices.Select(x=>{
+                string cn=clean(x.name);
+                var hit=cleanedWords.Where(p=>inRightPanel(p.box)&&(p.txt==cn||(cn.Length>=3&&p.txt.Contains(cn,StringComparison.Ordinal))))
+                    .OrderByDescending(p=>p.box.h).FirstOrDefault();
+                return (stage:x,hit);
+            }).Where(p=>p.hit.txt!=null).ToArray();
+            if(rightMatches.Length>0){
+                double maxH=rightMatches.Max(p=>p.hit.box.h);
+                choices=rightMatches.Where(p=>p.hit.box.h>=maxH*0.85).Select(p=>p.stage).ToArray();
+            }
+        }
         if(choices.Select(x=>x.name).Distinct().Count()!=1)return null;
         if(choices.Length>1){
-            bool emergency=all.Any(s=>s.Contains("紧急作战",StringComparison.Ordinal)||s.Contains("紧急",StringComparison.Ordinal)||s.Contains("EMERGENCY",StringComparison.OrdinalIgnoreCase));
-            bool normal=all.Any(s=>s.Contains("普通作战",StringComparison.Ordinal)||s.Contains("COMBATOPS",StringComparison.OrdinalIgnoreCase)||(s.Contains("作战",StringComparison.Ordinal)&&!s.Contains("紧急",StringComparison.Ordinal)));
+            var variantWords=hasPreviewPanel
+                ? cleanedWords.Where(p=>inRightPanel(p.box)).Select(p=>p.txt).ToArray()
+                : all.ToArray();
+            if(variantWords.Length==0)variantWords=all.ToArray();
+            bool emergency=variantWords.Any(s=>s.Contains("紧急作战",StringComparison.Ordinal)||s.Contains("紧急",StringComparison.Ordinal)||s.Contains("EMERGENCY",StringComparison.OrdinalIgnoreCase));
+            bool normal=variantWords.Any(s=>s.Contains("普通作战",StringComparison.Ordinal)||s.Contains("COMBATOPS",StringComparison.OrdinalIgnoreCase)||(s.Contains("作战",StringComparison.Ordinal)&&!s.Contains("紧急",StringComparison.Ordinal)));
             if(normal==emergency)return null;
             choices=choices.Where(x=>x.kind==(emergency?"紧急":"普通")).ToArray();
         }
