@@ -1,10 +1,10 @@
 namespace Tide;
 
 // Reads operator elite/promotion stage (E0 / E1 / E2) directly from the
-// IS squad/formation card top-left badge in normalized 1280x720 coordinates.
-// E2: solid filled double-chevron + bottom triangle (white >= 65 or cyan glow >= 28).
-// E1: hollow thin outline (white >= 10).
-// E0: empty dark badge (white < 10 and cyan < 28).
+// IS squad/formation card in normalized 1280x720 coordinates.
+// E2: has module diamond (orange >= 120) OR cyan E2 chevron glow (cyan >= 28).
+// E1: has elite chevron icon (white >= 10) without confirmed E2 module/cyan glow.
+// E0: empty dark badge (white < 10, cyan < 28, orange < 120).
 internal static class EliteDetector
 {
     const int RefW = 1280, RefH = 720;
@@ -34,11 +34,11 @@ internal static class EliteDetector
                 string name = BossGuide.Canon(raw);
                 if (result.ContainsKey(name)) continue;
 
-                // Map OCR name box center in 1280x720 back to card top-left badge.
+                // Map OCR name box center in 1280x720 back to card top-left corner.
                 double cx = (box.x + box.w * 0.5) * sx;
                 double cy = (box.y + box.h * 0.5) * sy;
 
-                // Standard IS squad screen column left-edges in 1280x720 are anchored ~145px left of card name center.
+                // Standard IS squad screen card left-edge is anchored ~145px left of card name center.
                 int lx = (int)Math.Round(cx - 145);
                 int ty = (int)Math.Round(cy - 109);
                 int x0 = Math.Clamp(lx + 20, 0, w - 1);
@@ -60,7 +60,25 @@ internal static class EliteDetector
                         if (b - r > 30) cyan++;
                     }
                 }
-                int rank = (white >= 65 || cyan >= 28) ? 2 : (white >= 10 ? 1 : 0);
+
+                // Check module diamond on the left edge of the card (only E2 operators can equip modules).
+                int mx0 = Math.Clamp(lx - 33, 0, w - 1);
+                int mx1 = Math.Clamp(lx + 5, 0, w);
+                int my0 = Math.Clamp(ty + 28, 0, h - 1);
+                int my1 = Math.Clamp(ty + 90, 0, h);
+                int orange = 0;
+                for (int y = my0; y < my1; y++)
+                {
+                    int row = y * w * 4;
+                    for (int x = mx0; x < mx1; x++)
+                    {
+                        int at = row + x * 4;
+                        int b = pixels[at], g = pixels[at + 1], r = pixels[at + 2];
+                        if (r > 190 && g > 90 && r - b > 80) orange++;
+                    }
+                }
+
+                int rank = (orange >= 120 || cyan >= 28) ? 2 : (white >= 10 ? 1 : 0);
                 int maxRank = BossGuide.Top(BossGuide.Actors[name]);
                 result[name] = Math.Clamp(rank, 0, maxRank);
             }
