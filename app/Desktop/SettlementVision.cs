@@ -12,10 +12,12 @@ internal static class SettlementVision
 
     static IEnumerable<Pattern> Read(){
         foreach(var topic in new[]{"sami","sarkaz","blackflow","sui"})
-        foreach(bool clear in new[]{true,false}){
+        foreach(bool clear in new[]{true,false})
+        foreach(var suffix in new[]{"","-tw"}){
             Pattern? p=null;
             try{
-                string path=Path.Combine(Catalog.Base,"vision","settlement",topic+(clear?"-clear.png":"-loss.png"));
+                string path=Path.Combine(Catalog.Base,"vision","settlement",topic+(clear?"-clear":"-loss")+suffix+".png");
+                if(!File.Exists(path))continue;
                 var img=LocalVision.Load(path);
                 int w=img.PixelWidth,h=img.PixelHeight;
                 if(w<100||w>250||h<48||h>140)continue;
@@ -134,7 +136,13 @@ internal static class SettlementVision
             var pixels=red?Channel(rgb,true):norm;
             var hit=Match(p,pixels,red?Reduce(pixels):grid);
             if(hit==null)continue;
-            if(winner!=null)return null;
+            if(winner is {} prev){
+                if(prev.Topic==hit.Topic&&prev.Clear==hit.Clear){
+                    if(hit.Quality>prev.Quality)winner=hit;
+                    continue;
+                }
+                return null;
+            }
             winner=hit;
         }
         return winner is {Quality:>=.78}?winner:null;
