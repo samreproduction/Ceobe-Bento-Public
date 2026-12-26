@@ -206,8 +206,10 @@ public static class Catalog{
         ambiguous=choices.Length>0;
         if(choices.Length==1){ ambiguous=false;return choices[0]; }
         if(choices.Select(t=>t.name).Distinct().Count()!=1)return null;
-        var variant=words.Contains("紧急作战")||words.Contains("紧急")?"紧急":words.Contains("作战")||words.Contains("普通作战")?"普通":"";
-        if(words.Contains("紧急作战")&&words.Contains("作战"))return null;
+        bool emergency=words.Any(s=>s.Contains("紧急作战",StringComparison.Ordinal)||s.Contains("紧急",StringComparison.Ordinal)||s.Contains("EMERGENCY",StringComparison.OrdinalIgnoreCase));
+        bool normal=words.Any(s=>s.Contains("普通作战",StringComparison.Ordinal)||s.Contains("COMBATOPS",StringComparison.OrdinalIgnoreCase)||(s.Contains("作战",StringComparison.Ordinal)&&!s.Contains("紧急",StringComparison.Ordinal)));
+        if(emergency==normal)return null;
+        var variant=emergency?"紧急":"普通";
         var matches=choices.Where(x=>x.kind==variant).ToArray();
         if(matches.Length==1){ambiguous=false;return matches[0];}return null;
     }

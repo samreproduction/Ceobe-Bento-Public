@@ -84,8 +84,8 @@ internal static class StoryVision
             choices=choices.Where(x=>x.name!="朝谒").ToArray();
         if(choices.Select(x=>x.name).Distinct().Count()!=1)return null;
         if(choices.Length>1){
-            bool emergency=all.Contains("紧急作战")||all.Contains("紧急");
-            bool normal=all.Contains("普通作战")||all.Contains("作战");
+            bool emergency=all.Any(s=>s.Contains("紧急作战",StringComparison.Ordinal)||s.Contains("紧急",StringComparison.Ordinal)||s.Contains("EMERGENCY",StringComparison.OrdinalIgnoreCase));
+            bool normal=all.Any(s=>s.Contains("普通作战",StringComparison.Ordinal)||s.Contains("COMBATOPS",StringComparison.OrdinalIgnoreCase)||(s.Contains("作战",StringComparison.Ordinal)&&!s.Contains("紧急",StringComparison.Ordinal)));
             if(normal==emergency)return null;
             choices=choices.Where(x=>x.kind==(emergency?"紧急":"普通")).ToArray();
         }
