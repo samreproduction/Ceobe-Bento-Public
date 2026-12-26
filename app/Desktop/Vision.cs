@@ -43,7 +43,9 @@ public static class ChineseText
             .Replace('「', '“').Replace('」', '”')
             .Replace('『', '‘').Replace('』', '’')
             .Replace('裏', '里').Replace('裡', '里')
-            .Replace('臺', '台');
+            .Replace('臺', '台')
+            .Replace('鴞', '鸮').Replace('蠍', '蝎')
+            .Replace("洁西卡", "杰西卡");
     }
 }
 public static class LocalVision
