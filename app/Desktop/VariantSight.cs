@@ -56,7 +56,7 @@ internal sealed partial class VariantSight {
               Count(391,215,6,49,(r,g,b)=>Math.Min(r,Math.Min(g,b))>222)<75:
               Count(321,215+hudTop/2,213,49,(r,g,b)=>Math.Min(r,Math.Min(g,b))>207,2)<505);
     internal static VariantSample? Read(BitmapSource src,string id){
-        if(src.PixelHeight<448||Math.Abs(src.PixelWidth/(double)src.PixelHeight-16d/9)>.018)return null;
+        if(src.PixelHeight<400||src.PixelWidth/(double)src.PixelHeight is <1.2 or >3.0)return null;
         try{
             var v=new VariantSight(src);
             // A narrow emulator bar displaces the HUD. Only compensate on

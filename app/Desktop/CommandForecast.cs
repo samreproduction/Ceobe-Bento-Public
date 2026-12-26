@@ -80,7 +80,7 @@ internal static class CommandForecast {
                 return values.Length==1?values[0]:null;
             }
             int? a=Count(.744,.769),b=Count(.77,.808);
-            if(r.Frame is {} frame&&frame.PixelHeight>=448&&Math.Abs(frame.PixelWidth/(double)frame.PixelHeight-16d/9)<.018){
+            if(r.Frame is {} frame&&frame.PixelHeight>=400&&frame.PixelWidth/(double)frame.PixelHeight is >=1.2 and <=3.0){
                 int? available=Counter(frame,true),limit=Counter(frame,false);
                 if(a.HasValue&&available.HasValue&&a!=available||b.HasValue&&limit.HasValue&&b!=limit)
                     return new(match[0],xp,Goal:n);

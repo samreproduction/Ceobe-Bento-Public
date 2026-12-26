@@ -6,7 +6,7 @@ public static class SamiVision
     const int W=1280,H=720;
     static readonly string[] Areas={"深埋迷境","初霜湖泽","密静林地","昧明冻土","积冰岩骸","无瑕花园","远见之构","永恒之尘"};
     static readonly string[] Fog={"凶戾的预感","诡秘的预感"};
-    internal static string Caption(string text)=>text.Trim().TrimStart('×','x','X','✕','>','<','乂','メ','Ⅹ','*','☓','⚔','·',' ')
+    internal static string Caption(string text)=>ChineseText.ToSimplified(text).Trim().TrimStart('×','x','X','✕','>','<','乂','メ','Ⅹ','*','☓','⚔','·',' ')
         .Replace("的預感","的预感").Replace("的顸感","的预感");
     record Pattern(int area,int w,int h,double[] vector);
     static readonly Lazy<Pattern[]> Signals=new(ReadSignals);
@@ -86,7 +86,7 @@ public static class SamiVision
     internal static Func<BitmapSource,int>? StudyHeader {get;set;}
     public static async Task<Box[]> Extra(BitmapSource image){
         int w=image.PixelWidth,h=image.PixelHeight;
-        if(h<450||Math.Abs((double)w/h-16d/9)>.022)return Array.Empty<Box>();
+        if(h<400||w/(double)h is <1.2 or >3.0)return Array.Empty<Box>();
         if(image.Format!=PixelFormats.Bgra32&&image.Format!=PixelFormats.Pbgra32&&image.Format!=PixelFormats.Bgr32)
             image=new FormatConvertedBitmap(image,PixelFormats.Bgra32,null,0);
         double sx=(double)w/W,sy=(double)h/H;

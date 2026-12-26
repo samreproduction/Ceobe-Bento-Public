@@ -22,7 +22,7 @@ internal static class IcePulse{
     internal static IceTempo Read(BitmapSource source,out int spot){
         spot=0;
         int w=source.PixelWidth,h=source.PixelHeight;
-        if(h<448||Math.Abs(w/(double)h-16d/9)>.018)return IceTempo.None;
+        if(h<400||w/(double)h is <1.2 or >3.0)return IceTempo.None;
         try{
             const int width=854,height=480;
             BitmapSource norm=w==width&&h==height?source:new TransformedBitmap(source,new ScaleTransform(width/(double)w,height/(double)h));

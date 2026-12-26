@@ -84,7 +84,7 @@ class Live:
  def scan(self,a):
   if a is None:return fail('没有图像')
   h,w=a.shape[:2]
-  if w<660 or h<370 or w*h>26000000 or abs(w/h-16/9)>.027:return fail('请使用 16∶9 完整游戏窗口')
+  if w<640 or h<360 or w*h>26000000 or not 1.2<=w/h<=3.0:return fail('画面尺寸或比例不支持，请确保是横向完整游戏窗口')
   a=cv.resize(a,(854,480),interpolation=cv.INTER_AREA)
   s=self.reader;m=levels(a)
   c=Alignment();c.mode=c.trial(s,a)

@@ -4,7 +4,7 @@ namespace Tide;
 // Neither view is passed to the map or roster parser.
 internal static class IceCount{
     internal static async Task<Box[]> Panel(BitmapSource frame,bool contrast=false){
-        if(frame.PixelHeight<448||Math.Abs(frame.PixelWidth/(double)frame.PixelHeight-16d/9)>.018)return Array.Empty<Box>();
+        if(frame.PixelHeight<400||frame.PixelWidth/(double)frame.PixelHeight is <1.2 or >3.0)return Array.Empty<Box>();
         try{
             int x=(int)Math.Round(frame.PixelWidth*358/854d),y=(int)Math.Round(frame.PixelHeight*5/480d);
             int w=(int)Math.Round(frame.PixelWidth*78/854d),h=(int)Math.Round(frame.PixelHeight*32/480d);

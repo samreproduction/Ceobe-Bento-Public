@@ -6,7 +6,7 @@ namespace Tide;
 internal static class SamiScale {
     internal static bool LooksInset(BitmapSource src){
         int w=src.PixelWidth,h=src.PixelHeight;
-        if(h<450||Math.Abs((double)w/h-16d/9)>.022)return false;
+        if(h<400||w/(double)h is <1.2 or >3.0)return false;
         var crop=new CroppedBitmap(src,new Int32Rect((int)Math.Round(w*618/1280d),0,
             (int)Math.Round(w*80/1280d),(int)Math.Round(h*46/720d)));
         var target=new TransformedBitmap(crop,new ScaleTransform(80d/crop.PixelWidth,46d/crop.PixelHeight));

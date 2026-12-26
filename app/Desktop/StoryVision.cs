@@ -116,9 +116,9 @@ internal static class StoryVision
             try{words=await LocalVision.Read(image).ConfigureAwait(false);}
             catch{warning+="中文 OCR 未能启动，可手动选关。";}
         }
-        var names=words.Select(z=>z.text.Trim()).ToHashSet();
+        var names=words.Select(z=>ChineseText.ToSimplified(z.text).Trim()).ToHashSet();
         var goods=RelicBridge.Names(names,true);
-        string? title=hintMap?.Caption;
+        string? title=hintMap?.Caption is {Length:>0} rawTitle?ChineseText.ToSimplified(rawTitle):null;
         Stage? stage=Resolve(words,title,out bool ambiguous);
         if(Catalog.Sui&&stage!=null&&stage.kind is "普通" or "紧急"){
             bool hard=names.Contains("紧急")||names.Contains("紧急作战");

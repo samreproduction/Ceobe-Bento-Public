@@ -141,7 +141,7 @@ def scan_frame(source,hint,words,predict=None):
     if title and hint and title!=hint:return base.fail("所选楼层与画面标题不符，请切换到自动识别。")
     if any(any(tag in text for tag in ('本局参谋','小刻的肉鸽便当','核对余额','预览浮栏'))for _,_,text in line):
         return base.fail("跳过助手自身画面。")
-    fixed=h>=450 and abs(w/h/(16/9)-1)<=.018
+    fixed=h>=400 and abs(w/h/(16/9)-1)<=.045
     main=base.scan_frame(source,hint,words,predict) if fixed else None
     if not main or not main['auto']:
         other=wide.scan_image(source,hint,words,predict=predict)

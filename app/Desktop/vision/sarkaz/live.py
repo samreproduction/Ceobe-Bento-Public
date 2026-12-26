@@ -15,16 +15,17 @@ def fail(msg,**context):
 
 def crop(a):
     h,w=a.shape[:2]
-    # Only remove uniform letterboxing. A genuine wider viewport retains
-    # its own HUD anchors, so accepting a forced resize would be unsafe.
-    if w<660 or h<370 or w*h>26000000:return
-    if abs(w/h-16/9)<.025:return a
+    # Remove uniform letterboxing when present; otherwise accept any normal
+    # landscape aspect ratio (e.g. MuMu 1280x720 with toolbar or 16:10/4:3/21:9).
+    if w<640 or h<360 or w*h>26000000:return
+    if abs(w/h-16/9)<.045:return a
     if w/h>16/9:
         n=round(h*16/9);p=(w-n)//2
         if p>0 and max(a[:,:p-1].mean(),a[:,p+n+1:].mean())<16:return a[:,p:p+n]
     else:
         n=round(w*9/16);p=(h-n)//2
         if p>0 and max(a[:p-1].mean(),a[p+n+1:].mean())<16:return a[p:p+n]
+    if 1.2<=w/h<=3.0:return a
 
 class Live:
     def __init__(self):
