@@ -103,15 +103,22 @@ public static class LocalVision
 
     static bool IsCjk(char c) => c >= 0x3400 && c <= 0x9FFF;
 
+    static readonly Lazy<HashSet<string>> ActorNames = new(() =>
+    {
+        try { return BossGuide.Actors.Keys.ToHashSet(StringComparer.Ordinal); }
+        catch { return new HashSet<string>(StringComparer.Ordinal); }
+    });
+
     static (int Hits, int Cjk) Score(Box[] boxes)
     {
         int hits = 0, cjk = 0;
         var terms = HintTerms.Value;
+        var actors = ActorNames.Value;
         foreach (var box in boxes)
         {
             string t = box.text;
             cjk += t.Count(IsCjk);
-            if (terms.Any(term => t.Contains(term, StringComparison.Ordinal)))
+            if (terms.Any(term => t.Contains(term, StringComparison.Ordinal)) || actors.Contains(t.Trim()))
                 hits++;
         }
         return (hits, cjk);
