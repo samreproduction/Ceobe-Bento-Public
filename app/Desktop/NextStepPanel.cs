@@ -22,6 +22,33 @@ public sealed partial class Shell
         ("涤火杰西卡","重装","承傷＋補輸出"),
         ("古米","重装","低費奶盾過渡"),
     };
+    // 薩卡茲 擬態學者／無相遇 實戰高頻抓位（整理自 replays.json 仙術杯#7 / 貓火杯 + NGA/B站共識）
+    static readonly (string Name,string Job,string Why)[] SarkazMimicOps={
+        ("酒神","辅助","擬態無相遇核心開局／控場上船"),
+        ("空弦","狙击","高初動／對付 5 結局道中與小怪"),
+        ("琳琅诗怀雅","特种","精二大幅緩解三層生存與費用壓力"),
+        ("玛恩纳","近卫","泛用決戰輸出／潰亂魔典主力"),
+        ("寻澜","先锋","貓火杯／仙術杯高頻補費銜接"),
+        ("逻各斯","术师","授法與末戰法傷核心"),
+        ("水月","特种","接舷戰／終戰群攻控制"),
+        ("伊内丝","先锋","反隱＋減速＋回費萬用對策"),
+        ("新约能天使","狙击","仙術杯高頻爆發主力"),
+        ("Mon3tr","医疗","高難續航／單核承傷"),
+        ("凯尔希","医疗","穩健開局與真實傷害"),
+        ("可露希尔","先锋","擬態學者分隊常見開局"),
+        ("深海色","辅助","不容拒絕／朝謁低希望工具位"),
+        ("梅","狙击","低希望減速對空過渡"),
+        ("休谟斯","近卫","低希望前排過渡"),
+        ("古米","重装","低希望奶盾過渡"),
+    };
+    static readonly (string Bv,string Label)[] MimicReplays={
+        ("BV1kYBxBgEzV","貓火杯 · 擬態無相遇（4 段完整抓位）"),
+        ("BV1jpgmzuEP8","仙術杯#7 決賽 · 擬態學者（酒神／空弦／銀灰）"),
+        ("BV1iFmLBsEqR","N18 擬態學者 · 維什戴爾開局 245 連打"),
+        ("BV1m45E6qEiM","N18 擬態學者 · 凱爾希開局 245 連打"),
+        ("BV1CrRdBPEwZ","N18 擬態學者 · 可露希爾開局 245 連打"),
+        ("BV1EUKNz2EUb","仙術杯#7 初賽 · 酒神＋新約能天使"),
+    };
 
     void InitNextStep()
     {
@@ -208,7 +235,22 @@ public sealed partial class Shell
             nextStepBody.Children.Add(row);
         }
 
-        // 4. Alerts / unverified items
+        // 4. Sarkaz Mimic / no-encounter reference replays
+        if(Catalog.Sarkaz)
+        {
+            nextStepBody.Children.Add(T("擬態／無相遇 實戰錄像（B 站）",12,Amber,true,M(0,8,0,4)));
+            foreach(var rep in MimicReplays)
+            {
+                string url="https://www.bilibili.com/video/"+rep.Bv;
+                var linkBtn=B(rep.Label+" ↗",()=>Link(url),"Transparent",Mint,24,null,8);
+                linkBtn.HorizontalContentAlignment=HorizontalAlignment.Left;
+                linkBtn.Padding=M(2,0,2,0);
+                linkBtn.ToolTip=url;
+                nextStepBody.Children.Add(linkBtn);
+            }
+        }
+
+        // 5. Alerts / unverified items
         var tips=new List<string>();
         if(members.Length==0)tips.Add("尚未錄入幹員：停在編隊頁按 F5 自動匯入。");
         else if(unverified>0)tips.Add($"有 {unverified} 位幹員精英階段待核。");
@@ -285,7 +327,8 @@ public sealed partial class Shell
         }
 
         // Second: recommend missing core/meta operators weighted by missing job + relic synergy.
-        var candidates=PriorityOps
+        var pool=Catalog.Sarkaz?SarkazMimicOps:PriorityOps;
+        var candidates=pool
             .Where(p=>BG.Actors.ContainsKey(p.Name)&&!ownedSet.Contains(BG.Identity(p.Name)))
             .Select(p=>{
                 int score=0;
