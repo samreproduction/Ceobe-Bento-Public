@@ -77,6 +77,12 @@ internal static class StoryVision
         var all=words.Select(w=>clean(w.text)).Where(s=>s.Length>1).ToHashSet();
         if(caption is {Length:>0})all.Add(clean(caption));
         var choices=Catalog.Stages.Where(x=>all.Contains(clean(x.name))&&clean(x.name).Length>1).ToArray();
+        if(choices.Length==0){
+            choices=Catalog.Stages.Where(x=>{
+                string cn=clean(x.name);
+                return cn.Length>=3&&all.Any(t=>t.Contains(cn,StringComparison.Ordinal));
+            }).ToArray();
+        }
         ambiguous=choices.Length>0;
         if(choices.Length==0)return null;
         // 朝谒 is also the suffix of 魂灵朝谒. Prefer a distinct complete OCR title.

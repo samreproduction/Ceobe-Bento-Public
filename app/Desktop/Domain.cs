@@ -203,6 +203,12 @@ public static class Catalog{
         string clean(string s)=>string.Concat(ChineseText.ToSimplified(s).Where(c=>char.IsLetterOrDigit(c)||c=='·'));
         var words=boxes.Select(k=>clean(k.text)).ToHashSet();
         var choices=Stages.Where(x=>words.Contains(clean(x.name))).ToArray();
+        if(choices.Length==0){
+            choices=Stages.Where(x=>{
+                string cn=clean(x.name);
+                return cn.Length>=3&&words.Any(t=>t.Contains(cn,StringComparison.Ordinal));
+            }).ToArray();
+        }
         ambiguous=choices.Length>0;
         if(choices.Length==1){ ambiguous=false;return choices[0]; }
         if(choices.Select(t=>t.name).Distinct().Count()!=1)return null;

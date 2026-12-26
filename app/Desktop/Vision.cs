@@ -114,11 +114,17 @@ public static class LocalVision
         int hits = 0, cjk = 0;
         var terms = HintTerms.Value;
         var actors = ActorNames.Value;
+        HashSet<string>? stages = null;
+        try { stages = Catalog.Stages.Select(s => s.name).Where(n => n.Length >= 2).ToHashSet(StringComparer.Ordinal); }
+        catch { }
         foreach (var box in boxes)
         {
             string t = box.text;
             cjk += t.Count(IsCjk);
-            if (terms.Any(term => t.Contains(term, StringComparison.Ordinal)) || actors.Contains(t.Trim()))
+            string trimmed = t.Trim();
+            if (terms.Any(term => t.Contains(term, StringComparison.Ordinal)) ||
+                actors.Contains(trimmed) ||
+                (stages != null && stages.Contains(trimmed)))
                 hits++;
         }
         return (hits, cjk);
