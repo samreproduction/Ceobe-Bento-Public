@@ -146,6 +146,7 @@
 !/app/Desktop/DisplaySource.cs
 !/app/Desktop/Domain.cs
 !/app/Desktop/DraftGuide.cs
+!/app/Desktop/EliteDetector.cs
 !/app/Desktop/EndingBid.cs
 !/app/Desktop/EndingBook.cs
 !/app/Desktop/EndingChecks.cs

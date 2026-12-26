@@ -11,6 +11,7 @@ internal static class RosterReader {
         internal TicketEvidence.Focus? Selected{get;init;}
         internal SquadEvidence.Label[] Positions{get;init;}=Array.Empty<SquadEvidence.Label>();
         internal SquadEvidence.Verdict? Review{get;init;}
+        internal Dictionary<string,int> Ranks{get;init;}=new(StringComparer.Ordinal);
 #if TIDE_STUDY_PREVIEW || TIDE_ROSTER_DIAGNOSTICS
         public string[] Details{get;init;}=Array.Empty<string>();
 #endif
@@ -111,6 +112,7 @@ internal static class RosterReader {
             var card=manual?await ReadTicket(image,before).ConfigureAwait(false):before;
             return card with{Selected=await selection.ConfigureAwait(false)};
         }
+        if(baseRead.Source=="编队")return baseRead with{Ranks=EliteDetector.Detect(image,words,baseRead.Names)};
         if(baseRead.Source=="招募列表")return await Offer(baseRead).ConfigureAwait(false);
         const int w=1600,h=900;
         var thumb=new TransformedBitmap(image,new ScaleTransform(160d/width,90d/height));
@@ -161,8 +163,8 @@ internal static class RosterReader {
                     catch(Exception error)when(error is not OutOfMemoryException){}
                 }
             }
-            if(legacy.Source=="编队")return legacy with{Panel=probe};
-            if(probe.Aligned.Length>=2)return new Result("编队",Array.Empty<string>(),false){Panel=probe,Expected=total};
+            if(legacy.Source=="编队")return legacy with{Panel=probe,Ranks=EliteDetector.Detect(image,words,legacy.Names)};
+            if(probe.Aligned.Length>=2)return new Result("编队",Array.Empty<string>(),false){Panel=probe,Expected=total,Ranks=EliteDetector.Detect(image,words,probe.Aligned)};
         }catch(Exception error)when(error is not OutOfMemoryException){
             // Any failure in the optional pass leaves the primary OCR available.
         }

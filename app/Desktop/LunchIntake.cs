@@ -10,6 +10,7 @@ internal sealed record LunchCard(string Topic,long RunId,string Source,string[] 
 {
     internal string Note {get;init;}="";
     internal string[] Extra {get;init;}=Array.Empty<string>();
+    internal Dictionary<string,int> Ranks {get;init;}=new(StringComparer.Ordinal);
     internal bool Ticket=>Source=="招募列表";
     internal bool Valid(Run r,long tick)=>!r.Done && r.Id==RunId && Catalog.Topic==Topic &&
         tick>=Tick && tick-Tick<=120000;
@@ -29,7 +30,7 @@ internal sealed record LunchCard(string Topic,long RunId,string Source,string[] 
         known=known.GroupBy(BG.Identity).Where(g=>g.Count()==1).Select(g=>g.Single()).ToArray();
         if(known.Length==0||!ticket&&read.Source=="编队"&&known.Length<2)return null;
         return new(Catalog.Topic,r.Id,read.Source,known,tick,read.Expected??read.Review?.Count){
-            Note=read.Review?.Note??"",Extra=read.Review?.Extra??Array.Empty<string>()};
+            Note=read.Review?.Note??"",Extra=read.Review?.Extra??Array.Empty<string>(),Ranks=read.Ranks};
     }
 }
 
@@ -170,13 +171,15 @@ public sealed partial class Shell
         var names=card.NewNames(run);if(names.Length==0)return;
         string count=card.Count is int total&&total>card.Names.Length?" · 未读全 "+total+" 人":"";
         if(card.Note!="")dest.Children.Add(WrapText(card.Note,12,Skin.Dim,M(0,4)));
-        dest.Children.Add(WrapText(card.Source+"候选"+count+"   点姓名确认加入，精英阶段另核。",13,Skin.Second,M(0,3,0,7)));
+        dest.Children.Add(WrapText(card.Source+"候选"+count+"   点姓名确认加入（已自动识别精英阶段，可在设置调整）。",13,Skin.Second,M(0,3,0,7)));
         var options=new WrapPanel();
         foreach(string name in names){
-            var pick=LunchButton("＋ "+name,()=>{
+            int rank=card.Ranks.TryGetValue(name,out var rk)?rk:-1;
+            string tag=rank is >=0 and <=2?" · "+BossGuide.Levels[rank]:"";
+            var pick=LunchButton("＋ "+name+tag,()=>{
                 if(!SameCard(card)){note.Text="候选已更新或过期，请重读。";return;}
                 if(!card.NewNames(run).Contains(name))return;
-                LunchSave(game,r=>LunchCoach.AddMember(r,name,-1));
+                LunchSave(game,r=>LunchCoach.AddMember(r,name,rank));
             },false,"参谋 · 核对姓名 "+name);
             pick.IsEnabled=editable;options.Children.Add(pick);
         }
