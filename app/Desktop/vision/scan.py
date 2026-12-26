@@ -31,13 +31,38 @@ TRAD_TO_SIMP = str.maketrans({
     "靈": "灵", "謁": "谒", "偽": "伪", "興": "兴", "邊": "边", "輝": "辉",
     "實": "实", "虛": "虚", "恆": "恒", "遠": "远", "構": "构", "塵": "尘",
     "積": "积", "樓": "楼", "閣": "阁", "門": "门", "頂": "顶", "來": "来",
+    "參": "参", "謀": "谋", "鴿": "鸽", "對": "对", "餘": "余", "額": "额",
+    "覽": "览", "欄": "栏", "動": "动", "報": "报", "達": "达",
+    "「": "“", "」": "”", "『": "‘", "』": "’",
 })
 LABEL_OFFSET = 21.5
 NET_THRESHOLD = 2.2421875
 
+_LCMAP = None
+if os.name == "nt":
+    try:
+        import ctypes
+        _LCMAP = ctypes.windll.kernel32.LCMapStringEx
+        _LCMAP.argtypes = [
+            ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_wchar_p, ctypes.c_int,
+            ctypes.c_wchar_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+        ]
+        _LCMAP.restype = ctypes.c_int
+    except Exception:
+        _LCMAP = None
+
 
 def to_simplified(text):
-    return str(text).translate(TRAD_TO_SIMP)
+    s = str(text)
+    if _LCMAP and s and any("\u3400" <= ch <= "\u9fff" for ch in s):
+        try:
+            buf = ctypes.create_unicode_buffer(len(s) * 2 + 16)
+            n = _LCMAP("zh-CN", 0x02000000, s, len(s), buf, len(buf), None, None, None)
+            if n > 0:
+                s = buf.value[:n]
+        except Exception:
+            pass
+    return s.translate(TRAD_TO_SIMP)
 
 
 def fail(message):

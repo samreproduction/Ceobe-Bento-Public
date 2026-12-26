@@ -15,7 +15,7 @@ internal static class RelicBridge
     internal static Benefit[] Here=>chapters.Value[LunchCoach.Theme];
     internal static Item[] Names(IEnumerable<string> words,bool story=false)
     {
-        var literal=words.Where(w=>w.Length is >=2 and <=70).Select(w=>w.Trim()).ToHashSet(StringComparer.Ordinal);
+        var literal=words.Select(w=>ChineseText.ToSimplified(w).Trim()).Where(w=>w.Length is >=2 and <=70).ToHashSet(StringComparer.Ordinal);
         var matches=RelicNames.Index(Here,LunchCoach.Theme);
         var ids=literal.SelectMany(w=>RelicNames.Read(matches,w)).ToHashSet(StringComparer.Ordinal);
         return Catalog.Items.Where(i=>ids.Contains(i.id)||i.name.Length>=2&&literal.Contains(i.name)
