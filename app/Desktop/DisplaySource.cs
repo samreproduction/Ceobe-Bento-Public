@@ -16,9 +16,43 @@ internal readonly record struct Emulation(int Top,int Right,bool Fit,double Rati
         return new Int32Rect(x,y,width,height);
     }
     internal static bool WithinBudget(int w,int h)=>w>0&&h>0&&(long)w*h<=4096L*8192;
+    internal static int DetectTitleBar(BitmapSource src){
+        int w=src.PixelWidth,h=src.PixelHeight;
+        int expectedH=(int)Math.Round(w*9d/16);
+        if(w<640||h<400||h<=expectedH+16)return 0;
+        if(src.Format!=PixelFormats.Bgra32&&src.Format!=PixelFormats.Pbgra32&&src.Format!=PixelFormats.Bgr32)
+            src=new FormatConvertedBitmap(src,PixelFormats.Bgra32,null,0);
+        int limit=Math.Min(72,h-expectedH+8);
+        var buf=new byte[w*limit*4];
+        src.CopyPixels(new Int32Rect(0,0,w,limit),buf,w*4,0);
+        double[] fracs={0.42,0.46,0.50,0.54,0.58,0.62,0.66,0.70,0.74};
+        int[] xs=fracs.Select(f=>(int)(w*f)).ToArray();
+        int[] br=new int[xs.Length],bg=new int[xs.Length],bb=new int[xs.Length];
+        int refRow=Math.Min(10,limit-1)*w*4;
+        for(int i=0;i<xs.Length;i++){
+            int at=refRow+xs[i]*4;
+            bb[i]=buf[at];bg[i]=buf[at+1];br[i]=buf[at+2];
+        }
+        Array.Sort(br);Array.Sort(bg);Array.Sort(bb);
+        int mr=br[xs.Length/2],mg=bg[xs.Length/2],mb=bb[xs.Length/2];
+        if((mr+mg+mb)/3>60)return 0;
+        int top=0;
+        for(int y=0;y<limit;y++){
+            int row=y*w*4;bool ok=true;
+            foreach(int x in xs){
+                int at=row+x*4;
+                if(Math.Abs(buf[at]-mb)>6||Math.Abs(buf[at+1]-mg)>6||Math.Abs(buf[at+2]-mr)>6){ok=false;break;}
+            }
+            if(ok)top=y+1;
+            else if(y>=12)break;
+        }
+        return top is >=24 and <=64&&h-top>=360?top:0;
+    }
     internal BitmapSource Apply(BitmapSource src){
-        var r=Rect(src.PixelWidth,src.PixelHeight);
-        if(r.Width==src.PixelWidth&&r.Height==src.PixelHeight)return src;
+        int top=Top>0?Top:DetectTitleBar(src);
+        var effective=top==Top?this:this with{Top=top};
+        var r=effective.Rect(src.PixelWidth,src.PixelHeight);
+        if(r.X==0&&r.Y==0&&r.Width==src.PixelWidth&&r.Height==src.PixelHeight)return src;
         var result=new CroppedBitmap(src,r);result.Freeze();return result;
     }
 }
