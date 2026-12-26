@@ -29,9 +29,23 @@ public static class ChineseText
         string lpLocaleName, uint dwMapFlags, string lpSrcStr, int cchSrc,
         char[] lpDestStr, int cchDest, IntPtr lpVersionInformation, IntPtr lpReserved, IntPtr sortHandle);
 
+    static readonly Dictionary<string, string> TwOperatorAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Ash"] = "灰烬",
+        ["Tachanka"] = "战车",
+        ["Frost"] = "霜华",
+        ["Blitz"] = "闪击",
+        ["Ela"] = "艾拉",
+        ["Doc"] = "医生",
+        ["Iana"] = "双月",
+        ["Fuze"] = "导火索",
+    };
+
     public static string ToSimplified(string? text)
     {
         if (string.IsNullOrEmpty(text)) return text ?? "";
+        string trimmed = text.Trim();
+        if (TwOperatorAliases.TryGetValue(trimmed, out var alias)) return alias;
         string mapped = text;
         if (text.Any(c => c >= 0x3400 && c <= 0x9FFF))
         {
