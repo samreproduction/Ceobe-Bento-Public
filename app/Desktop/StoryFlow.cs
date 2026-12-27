@@ -78,6 +78,17 @@ public sealed partial class Shell
                 sceneKey=SarkazData.Area(b.floor);
                 if(manual){storyTab=0;storySlot=-1;Nav(0);}
             }
+            // If a stage preview card is open on top of the live map, recognize it too
+            // WITHOUT resetting the stitched floor route.
+            if(read.Match is Stage previewSt){
+                AcceptStageNote(previewSt,read);
+                if(run.StageId!=previewSt.id){
+                    UseStage(previewSt,true);
+                    if(currentPage==0&&storyTab==4&&!previewHud)Nav(0);
+                }
+                msg="已定位 "+previewSt.Label+" · "+msg;
+                if(manual){query=previewSt.name;kind="";selectedStage=previewSt;Nav(1);}
+            }
         }else if(read.Prompt!=""){
             autoPrev="";
             if(!manual&&!run.Done&&!storyHold)storyTrace.Prompt(read.Prompt,run,now);

@@ -139,7 +139,22 @@ internal static class StoryVision
             return new(null,null,false,raw!.message,words,Array.Empty<Item>(),0,w,h){Prompt=price};
         if(raw is {ok:true}&&raw.template==Catalog.Topic&&raw.Valid()&&(raw.auto||force)){
             if(raw.floor==0&&hint>0&&hint<=9&&force){raw.floor=hint;raw.message=SarkazData.Area(hint)+" · 手动指定区域";}
-            return new(raw,null,false,warning+raw.message,words,Array.Empty<Item>(),raw.floor,w,h);
+            // When a node preview card is open over the map, recognize its stage title
+            // alongside the map so the route stays fixed AND the stage name is identified.
+            Stage? previewStage=null;
+            bool previewAmbig=false;
+            if(words.Length>0||!string.IsNullOrEmpty(hintMap?.Caption)){
+                string? previewTitle=hintMap?.Caption is {Length:>0} rt?ChineseText.ToSimplified(rt):null;
+                bool hasCard=hintMap?.Selected>=0||!string.IsNullOrEmpty(previewTitle)||words.Any(z=>{
+                    string s=ChineseText.ToSimplified(z.text);
+                    return s.Contains("出发前往",StringComparison.Ordinal)||s.Contains("敌方情报",StringComparison.Ordinal)||
+                           s.Contains("开始行动",StringComparison.Ordinal)||s.Contains("READYTO",StringComparison.OrdinalIgnoreCase)||
+                           s.Trim().Equals("INFO",StringComparison.OrdinalIgnoreCase);
+                });
+                if(hasCard)previewStage=Resolve(words,previewTitle,out previewAmbig);
+            }
+            string mapNote=previewStage!=null?$"已定位 {previewStage.Label} · {warning}{raw.message}":warning+raw.message;
+            return new(raw,previewStage,previewAmbig,mapNote,words,Array.Empty<Item>(),raw.floor,w,h);
         }
         if(useOcr){
             try{words=await LocalVision.Read(image).ConfigureAwait(false);}
