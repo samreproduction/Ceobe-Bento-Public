@@ -40,7 +40,8 @@ public sealed partial class Shell
         if(manual||fromFile)EndTrial();
         var now=Environment.TickCount64;
         string? before=live?.Signature(),stage=ShownStage()?.id;
-        reading=read;live=null;lastFrameIsGame=!fromFile;
+        reading=read;lastFrameIsGame=!fromFile;
+        if(fromFile||manual||run.Done||storyHold)live=null;
         string msg=read.Message;
         if(fromFile||manual||run.Done||storyHold)storyTrace.Reset();
         if(read.Map is Board raw&&!run.Done){
@@ -81,7 +82,9 @@ public sealed partial class Shell
             autoPrev="";
             if(!manual&&!run.Done&&!storyHold)storyTrace.Prompt(read.Prompt,run,now);
         }else if(read.Match is Stage st){
-            storyTrace.Reset();
+            live=null;
+            // Opening a stage preview card should NOT wipe the stitched floor route!
+            storyTrace.Gap(now);
             if(!run.Done&&(manual||autoPrev==st.id)){
                 AcceptStageNote(st,read);
                 if(run.StageId!=st.id){

@@ -22,6 +22,18 @@ public record Reading(Board? Map,Stage? Match,bool Ambiguous,string Message,Box[
 public static class Scanner {
     public static string Runtime=Path.Combine(Catalog.Base,"runtime","python.exe");
     public static async Task<Reading> ReadAsync(BitmapSource image,int hint,bool force){
+        // Fast path for Sarkaz/Sui live auto-scan: probe the lightweight Python map reader
+        // FIRST so smooth map scrolling never pays full-screen PP-OCRv6 latency per frame.
+        if(!force&&(Catalog.Sarkaz||Catalog.Sui)){
+            try{
+                var fast=await StoryVision.Parse(image,Catalog.Sui).ConfigureAwait(false);
+                if(fast is {ok:true,auto:true}&&fast.template==Catalog.Topic&&fast.Valid()&&
+                   string.IsNullOrEmpty(fast.MindMap?.Prompt)){
+                    if(fast.floor==0&&hint>0&&hint<=9)fast.floor=hint;
+                    return new Reading(fast,null,false,fast.message,Array.Empty<Box>(),Array.Empty<Item>(),fast.floor,image.PixelWidth,image.PixelHeight);
+                }
+            }catch(Exception e)when(e is not OutOfMemoryException){/* Fall back to full OCR path below. */}
+        }
         // A translucent inventory must win over the map behind it. Share one OCR pass.
         Box[] words=Array.Empty<Box>();string warning="";
         try{words=await LocalVision.Read(image);}catch{warning="中文 OCR 未能启动，可手动选关。";}

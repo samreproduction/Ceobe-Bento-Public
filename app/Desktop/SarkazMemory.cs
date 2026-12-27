@@ -13,7 +13,7 @@ public sealed class SarkazMemory
     Intent? pending;
     long stamp,armedAt,seenAt;
     bool committed;
-    public int Delay=>pending!=null?180:armed!=null?250:last!=null?(committed?500:260):980;
+    public int Delay=>pending!=null?180:armed!=null?220:whole!=null?280:last!=null?380:580;
     public void Reset(){
         last=armed=whole=after=null;pending=null;committed=false;stamp=armedAt=seenAt=0;
     }
@@ -74,19 +74,19 @@ public sealed class SarkazMemory
     }
     public static bool Steady(Board? a,Board b){
         if(a==null||a.Signature()!=b.Signature()||a.MindMap?.UiMode!=b.MindMap?.UiMode)return false;
-        return a.nodes.Zip(b.nodes).All(p=>Math.Abs(p.First.x-p.Second.x)<.009&&Math.Abs(p.First.y-p.Second.y)<.009);
+        return a.nodes.Zip(b.nodes).All(p=>Math.Abs(p.First.x-p.Second.x)<.015&&Math.Abs(p.First.y-p.Second.y)<.015);
     }
     public void Gap(long now){
         armed=last=after=null;committed=false;
         if(pending!=null&&(now<pending.Time||now-pending.Time>2600))pending=null;
-        if(now<seenAt||now-seenAt>5500)whole=null;
+        if(now<seenAt||now-seenAt>60000)whole=null;
     }
     public SarkazFrame Observe(Board b,Run run,long now){
         if(!b.auto||b.floor<1||!SarkazTravel.Valid(b)||b.MindMap!.ManualMeter||b.MindMap.CheckedPrices.Count>0||b.nodes.Any(n=>n.manual)||run.Sarkaz==null){
             Reset();return new(null,null,"待核对地图");
         }
-        if(now<=stamp||now-stamp>8500)Reset();
-        if(whole!=null&&(whole.floor!=b.floor||now-seenAt>5500))whole=null;
+        if(now<=stamp||now-stamp>8500){armed=last=after=null;committed=false;pending=null;}
+        if(whole!=null&&(whole.floor!=b.floor||now<seenAt||now-seenAt>60000))whole=null;
         bool steady=now-stamp<=2500&&Steady(last,b);
         bool valid=b.MindMap.Meter.Complete&&Sure(b,Pick(b));
         SarkazObservation? result=null;
@@ -105,7 +105,19 @@ public sealed class SarkazMemory
         }else armed=null;
         committed=steady||result!=null;
         last=b;stamp=now;
-        if(!committed)return new(null,null,pending==null?"等待第二帧确认":"确认刷新结果中");
+        if(!committed){
+            // While scrolling/panning on the same floor, smoothly keep and stitch
+            // the visible route without polluting refresh-learning observations.
+            if(pending==null&&whole!=null&&whole.floor==b.floor){
+                Board preview=SarkazScroll.Join(whole,b,false);
+                if(preview.nodes.Count>0&&preview.Valid()){
+                    preview.observed=true;
+                    whole=Copy(preview);seenAt=now;
+                    return new(preview,null,preview.message);
+                }
+            }
+            return new(null,null,pending==null?"等待第二帧确认":"确认刷新结果中");
+        }
         Board map=SarkazScroll.Join(whole,b,result!=null);
         map.observed=true;
         if(result!=null){
@@ -155,10 +167,12 @@ public static class SarkazScroll
                 matches.Add(i);kinds.Add(t.type);
             }
             if(reject||!shared||matches.Count<2||!at&&(kinds.Count<2||!edge&&matches.Count<3))continue;
-            // At least one column must have the same full row pattern.
-            if(!matches.Select(i=>fresh.nodes[i].col).Distinct().Any(c=>
+            // Require either a full matching column pattern OR a distinctive multi-node connected subgraph.
+            bool colMatch=matches.Select(i=>fresh.nodes[i].col).Distinct().Any(c=>
                  old.nodes.Where(q=>q.col==c+shift).Select(q=>q.row).OrderBy(y=>y)
-                    .SequenceEqual(fresh.nodes.Where(q=>q.col==c).Select(q=>q.row).OrderBy(y=>y))))continue;
+                    .SequenceEqual(fresh.nodes.Where(q=>q.col==c).Select(q=>q.row).OrderBy(y=>y)));
+            bool graphMatch=edge&&matches.Count>=3&&kinds.Count>=2;
+            if(!colMatch&&!graphMatch)continue;
             if(answer.HasValue)return null;
             answer=shift;
         }
@@ -174,9 +188,8 @@ public static class SarkazScroll
         int d=offset.Value;
         var bef=a.MindMap;var now=b.MindMap;
         bool balance=bef.Meter.Complete&&bef.Meter==now.Meter;
-        // Do not preserve a location while a payment, an event, or a new
-        // selected node may have changed it. Require a new visible marker.
-        if(!balance&&!replaced&&b.Here==null)return b;
+        // Preserve the stitched map across a single-frame meter OCR dropout during panning.
+        if(!balance&&!replaced&&b.Here==null&&now.Meter.Complete)return b;
         var locations=Index(b);
         var mapped=new Dictionary<int,int>();
         for(int i=0;i<a.nodes.Count;i++){

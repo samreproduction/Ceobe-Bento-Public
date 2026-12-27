@@ -24,7 +24,7 @@ internal sealed class AtlasSweep {
         if(b.auto)b.source="窗口识别";
         if(!AtlasUnion.Accept(b)){Reset();return;}
         long now=Environment.TickCount64;
-        if(owner!=run||now-seen>5000||views.Count>0&&!AtlasUnion.Compatible(b,views[^1]))Reset();
+        if(owner!=run||now-seen>30000||views.Count>0&&!AtlasUnion.Compatible(b,views[^1]))Reset();
         owner=run;seen=now;
         bool Still(Board prior)=>prior.Signature()==b.Signature()&&Math.Abs(prior.nodes[0].x-b.nodes[0].x)<.009&&Math.Abs(prior.nodes[0].y-b.nodes[0].y)<.009;
         if(views.Count==0||!Still(views[^1]))fastUntil=now+930;

@@ -53,7 +53,7 @@ public sealed partial class Shell
         }catch(Exception ex){Track(Signal.ImportFailed,ex);Say("导入失败，请使用完整 PNG 或 JPG 游戏画面。"+ex.Message);}
         finally{busy=false;nextCapture=Environment.TickCount64+3000;}
     }
-    long lastDragSample;
+    long lastDragSample,dragFastUntil;
     bool MayCheckMap=>Catalog.Sami&&learnMaps&&autoScan&&focused&&!example&&!closed&&!run.Done;
     // The faster combat cadence is for offline evaluation only. Two independent
     // ordinary captures are required for a location hint in the running app.
@@ -310,7 +310,8 @@ public sealed partial class Shell
         if(floating){Place();if(WL.GetAsyncKeyState(27)<0)Off();}
         if(!busy&&autoScan&&!run.Done&&(reading?.Map!=null||reading?.Glimpse!=null)&&
            !(Catalog.Sui&&gardenHold||Catalog.Sarkaz&&storyHold)&&
-           WL.GetAsyncKeyState(1)<0&&now>=lastDragSample+180){lastDragSample=now;nextCapture=now-1;}
+           WL.GetAsyncKeyState(1)<0&&now>=lastDragSample+180){lastDragSample=now;dragFastUntil=now+1200;nextCapture=now-1;}
+        if(!busy&&autoScan&&!run.Done&&now<dragFastUntil&&now>nextCapture-1400&&now>=lastDragSample+220){lastDragSample=now;nextCapture=now-1;}
         if(!busy&&autoScan&&now>nextCapture){nextCapture=now+3900;_=Capture(false);}
         else if(!busy&&CanConfirm&&gardenCadence.Take(now))_=Capture(false,opening:true);
         else if(!busy&&MayCheckMap&&iceProbe.Take(run.Id,now) is int f&&f>0)_=Capture(false,f);
